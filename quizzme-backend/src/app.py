@@ -15,7 +15,15 @@ def not_implemented():
 @app.route("/quiz-info", methods=["GET"])
 def get_quiz_info():
     # Get quiz info and past scores
-    return not_implemented()
+    return {
+            'size': 0,
+            'scores':[
+                {'playerName':'Ilo','score':67,'date':'10/12/2026'},
+                {'playerName':'Ahmet','score':69,'date':'10/12/2026'}
+            ]
+        }
+            
+
 
 
 @app.route("/questions/<questionId>", methods=["GET"])
