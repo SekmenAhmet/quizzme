@@ -44,12 +44,6 @@ onMounted(async () => {
   </main>
 </template>
 
-<style>
-body {
-  margin: 0;
-}
-</style>
-
 <style scoped>
 .page {
   min-height: 100vh;
@@ -57,9 +51,6 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #1e293b;
 }
 
 .card {
