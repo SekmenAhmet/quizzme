@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 from config import config
 from flask_cors import CORS
 
@@ -16,7 +16,7 @@ def not_implemented():
 def get_quiz_info():
     # Get quiz info and past scores
     return {
-            'size': 0,
+            'size': len(SAMPLE_QUESTIONS),
             'scores':[
                 {'playerName':'Ilo','score':67,'date':'10/12/2026'},
                 {'playerName':'Ahmet','score':69,'date':'10/12/2026'}
@@ -26,16 +26,83 @@ def get_quiz_info():
 
 
 
+SAMPLE_QUESTIONS = [
+    {
+        "title": "Quelle est la capitale de la France ?",
+        "image": None,
+        "position": 1,
+        "possibleAnswers": [
+            {"text": "Lyon", "isCorrect": False},
+            {"text": "Paris", "isCorrect": True},
+            {"text": "Marseille", "isCorrect": False},
+            {"text": "Toulouse", "isCorrect": False}
+        ]
+    },
+    {
+        "title": "Quel langage utilise Flask ?",
+        "image": None,
+        "position": 2,
+        "possibleAnswers": [
+            {"text": "JavaScript", "isCorrect": False},
+            {"text": "Python", "isCorrect": True},
+            {"text": "Java", "isCorrect": False},
+            {"text": "Ruby", "isCorrect": False}
+        ]
+    },
+    {
+        "title": "Combien de bits dans un octet ?",
+        "image": None,
+        "position": 3,
+        "possibleAnswers": [
+            {"text": "4", "isCorrect": False},
+            {"text": "16", "isCorrect": False},
+            {"text": "8", "isCorrect": True},
+            {"text": "2", "isCorrect": False}
+        ]
+    },
+    {
+        "title": "Que signifie HTML ?",
+        "image": None,
+        "position": 4,
+        "possibleAnswers": [
+            {"text": "HyperText Markup Language", "isCorrect": True},
+            {"text": "High Tech Modern Language", "isCorrect": False},
+            {"text": "Home Tool Markup Language", "isCorrect": False},
+            {"text": "Hyper Transfer Markup Language", "isCorrect": False}
+        ]
+    },
+    {
+        "title": "Quel port HTTP par defaut ?",
+        "image": None,
+        "position": 5,
+        "possibleAnswers": [
+            {"text": "443", "isCorrect": False},
+            {"text": "8080", "isCorrect": False},
+            {"text": "3000", "isCorrect": False},
+            {"text": "80", "isCorrect": True}
+        ]
+    },
+]
+
+
 @app.route("/questions/<questionId>", methods=["GET"])
 def get_question_by_id(questionId):
-    # Get question by id
-    return not_implemented()
+    qid = int(questionId)
+    for q in SAMPLE_QUESTIONS:
+        if q["position"] == qid:
+            return q
+    return {"message": "Question not found"}, 404
 
 
 @app.route("/questions", methods=["GET"])
 def get_question_by_position():
-    # Get question by position (?position={position})
-    return not_implemented()
+    position = request.args.get("position", type=int)
+    if position is None:
+        return {"message": "Missing position parameter"}, 400
+    for q in SAMPLE_QUESTIONS:
+        if q["position"] == position:
+            return q
+    return {"message": "Question not found"}, 404
 
 
 @app.route("/participations", methods=["POST"])
