@@ -1,13 +1,16 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import quizApiService from "@/services/QuizApiService";
+import ScoreBoard from "@/components/ScoreBoard.vue";
 
 const registeredScores = ref([]);
 
 onMounted(async () => {
   const response = await quizApiService.getQuizInfo();
   if (response) {
-    registeredScores.value = response.data.scores;
+    registeredScores.value = response.data.scores
+      .slice()
+      .sort((a, b) => b.score - a.score);
   }
 });
 </script>
@@ -21,23 +24,7 @@ onMounted(async () => {
         <p class="subtitle">Teste tes connaissances et grimpe dans le classement.</p>
       </header>
 
-      <div class="scoreboard">
-        <h2 class="scoreboard-title">Classement</h2>
-
-        <ul v-if="registeredScores.length" class="scores">
-          <li
-            v-for="(scoreEntry, index) in registeredScores"
-            :key="index"
-            class="score-row"
-          >
-            <span class="rank">{{ index + 1 }}</span>
-            <span class="player">{{ scoreEntry.playerName }}</span>
-            <span class="points">{{ scoreEntry.score }}</span>
-          </li>
-        </ul>
-
-        <p v-else class="empty">Aucun score pour l'instant. Sois le premier !</p>
-      </div>
+      <ScoreBoard :scores="registeredScores" />
 
       <router-link to="/new-quiz" class="cta">Démarrer le quiz</router-link>
     </section>
@@ -93,72 +80,6 @@ onMounted(async () => {
   font-size: 15px;
 }
 
-.scoreboard {
-  margin-bottom: 28px;
-}
-
-.scoreboard-title {
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  margin: 0 0 12px;
-}
-
-.scores {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.score-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  background: #f8fafc;
-  border-radius: 12px;
-  transition: background 0.15s ease;
-}
-
-.score-row:hover {
-  background: #eef2ff;
-}
-
-.rank {
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #6366f1;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.player {
-  flex: 1;
-  font-weight: 600;
-}
-
-.points {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: #4f46e5;
-}
-
-.empty {
-  text-align: center;
-  color: #94a3b8;
-  font-size: 14px;
-  padding: 16px 0;
-}
-
 .cta {
   display: block;
   text-align: center;
@@ -169,6 +90,7 @@ onMounted(async () => {
   color: #fff;
   font-weight: 700;
   font-size: 16px;
+  margin-top: 24px;
   box-shadow: 0 10px 20px -8px rgba(99, 102, 241, 0.7);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
