@@ -1,30 +1,13 @@
 from flask import Flask, request
 from config import config
 from flask_cors import CORS
+import hashlib
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}})
 
-
-def not_implemented():
-    return {"message": "Not implemented yet"}, 501
-
-
-# ----- Endpoints publics -----
-
-@app.route("/quiz-info", methods=["GET"])
-def get_quiz_info():
-    # Get quiz info and past scores
-    return {
-            'size': len(SAMPLE_QUESTIONS),
-            'scores':[
-                {'playerName':'Ilo','score':67,'date':'10/12/2026'},
-                {'playerName':'Ahmet','score':69,'date':'10/12/2026'}
-            ]
-        }
-            
-
-
+ADMIN_PASSWORD = "iloveflask"
+ADMIN_TOKEN = hashlib.sha256(ADMIN_PASSWORD.encode()).hexdigest()
 
 SAMPLE_QUESTIONS = [
     {
@@ -84,6 +67,29 @@ SAMPLE_QUESTIONS = [
     },
 ]
 
+SAMPLE_PARTICIPATIONS = [
+    {"playerName": "Ilo", "score": 4, "date": "10/12/2026"},
+    {"playerName": "Ahmet", "score": 3, "date": "10/12/2026"},
+]
+
+
+def check_admin_token():
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        return False
+    return auth[7:] == ADMIN_TOKEN
+
+
+# ----- Endpoints publics -----
+
+@app.route("/quiz-info", methods=["GET"])
+def get_quiz_info():
+    sorted_scores = sorted(SAMPLE_PARTICIPATIONS, key=lambda x: x["score"], reverse=True)
+    return {
+        "size": len(SAMPLE_QUESTIONS),
+        "scores": sorted_scores
+    }
+
 
 @app.route("/questions/<questionId>", methods=["GET"])
 def get_question_by_id(questionId):
@@ -107,46 +113,90 @@ def get_question_by_position():
 
 @app.route("/participations", methods=["POST"])
 def submit_participation():
-    # Submit player's quiz answers
-    return not_implemented()
+    data = request.get_json()
+    player_name = data.get("playerName", "Anonyme")
+    answers = data.get("answers", [])
+
+    score = 0
+    for i, answer_index in enumerate(answers):
+        if i < len(SAMPLE_QUESTIONS):
+            correct_index = next(
+                (j + 1 for j, a in enumerate(SAMPLE_QUESTIONS[i]["possibleAnswers"]) if a["isCorrect"]),
+                None
+            )
+            if answer_index == correct_index:
+                score += 1
+
+    from datetime import datetime
+    participation = {
+        "playerName": player_name,
+        "score": score,
+        "date": datetime.now().strftime("%d/%m/%Y")
+    }
+    SAMPLE_PARTICIPATIONS.append(participation)
+
+    return {"playerName": player_name, "score": score}
 
 
 @app.route("/login", methods=["POST"])
 def login():
-    # Login as admin
-    return not_implemented()
+    data = request.get_json()
+    password = data.get("password", "")
+    if password == ADMIN_PASSWORD:
+        return {"token": ADMIN_TOKEN}
+    return {"message": "Unauthorized"}, 401
 
 
 # ----- Endpoints d'administration (authentifiés) -----
 
 @app.route("/questions", methods=["POST"])
 def create_question():
-    # Create new question
-    return not_implemented()
+    if not check_admin_token():
+        return {"message": "Unauthorized"}, 401
+    data = request.get_json()
+    SAMPLE_QUESTIONS.append(data)
+    return data, 201
 
 
 @app.route("/questions/<questionId>", methods=["PUT"])
 def update_question(questionId):
-    # Update one question
-    return not_implemented()
+    if not check_admin_token():
+        return {"message": "Unauthorized"}, 401
+    qid = int(questionId)
+    data = request.get_json()
+    for i, q in enumerate(SAMPLE_QUESTIONS):
+        if q["position"] == qid:
+            SAMPLE_QUESTIONS[i] = data
+            return data
+    return {"message": "Question not found"}, 404
 
 
 @app.route("/questions/<questionId>", methods=["DELETE"])
 def delete_question(questionId):
-    # Delete one question
-    return not_implemented()
+    if not check_admin_token():
+        return {"message": "Unauthorized"}, 401
+    qid = int(questionId)
+    for i, q in enumerate(SAMPLE_QUESTIONS):
+        if q["position"] == qid:
+            SAMPLE_QUESTIONS.pop(i)
+            return "", 204
+    return {"message": "Question not found"}, 404
 
 
 @app.route("/questions/all", methods=["DELETE"])
 def delete_all_questions():
-    # Delete all questions
-    return not_implemented()
+    if not check_admin_token():
+        return {"message": "Unauthorized"}, 401
+    SAMPLE_QUESTIONS.clear()
+    return "", 204
 
 
 @app.route("/participations/all", methods=["DELETE"])
 def delete_all_participations():
-    # Delete all participations
-    return not_implemented()
+    if not check_admin_token():
+        return {"message": "Unauthorized"}, 401
+    SAMPLE_PARTICIPATIONS.clear()
+    return "", 204
 
 
 if "__main__" == __name__:

@@ -35,5 +35,20 @@ export default {
   },
   submitParticipation(data) {
     return this.call("post", "/participations", data);
+  },
+  login(password) {
+    return this.call("post", "/login", { password });
+  },
+  createQuestion(token, data) {
+    return this.call("post", "/questions", data, token);
+  },
+  updateQuestion(token, questionId, data) {
+    return this.call("put", "/questions/" + questionId, data, token);
+  },
+  deleteQuestion(token, questionId) {
+    return this.call("delete", "/questions/" + questionId, null, token);
+  },
+  getQuestionById(questionId) {
+    return this.call("get", "/questions/" + questionId);
   }
 };
