@@ -1,0 +1,16 @@
+name: Back
+
+on:
+  push:
+    paths:
+      - "quizzme-backend/**"
+      - ".github/workflows/back.yml"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ruff
+      - run: ruff check quizzme-backend/src
+      - run: ruff format --check quizzme-backend/src
